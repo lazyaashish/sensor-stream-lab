@@ -40,3 +40,24 @@ counts absent sequence values, not observed lines. Exit 0 means the stream
 completed (even with reported drops); 1 means I/O failure; 2 means invalid
 CLI arguments. The demo intentionally includes wraparound, a malformed
 line, a duplicate, a gap, and an overflow.
+
+### Compare overflow policies
+
+```sh
+/tmp/sensor-stream --demo
+/tmp/sensor-stream --drop-oldest --demo
+printf '0,18000,4\n1,19000,5\n2,20000,6\n' | /tmp/sensor-stream --drop-oldest 1 2
+```
+
+The default drops the incoming reading, retaining older queued readings for
+continuity. With `--drop-oldest`, full-queue admission evicts the oldest
+waiting reading, retaining the newest snapshot at the cost of losing earlier
+history. Both preserve FIFO order among retained readings. In the demo the
+default discards sequence 1, whereas drop-oldest discards 4294967294.
+Both produce the same counter totals: each overflow discards exactly one
+reading and sequence-gap accounting is independent of admission.
+
+The automated suite compares each policy at capacities 1, 3 and 17 against a
+seeded reference queue over 10,000 synthetic readings per combination. These
+are deterministic ordering/accounting checks, not throughput benchmarks; no
+hardware or real-time behavior is tested.

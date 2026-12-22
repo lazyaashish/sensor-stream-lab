@@ -43,11 +43,14 @@ private:
         return n;
     }
 };
+enum class OverflowPolicy { DropNewest, DropOldest };
+
 struct Counts {
     std::uint64_t records=0, malformed=0, stale=0, missing=0, overflow=0, emitted=0;
 };
 // Reads one physical line into fixed storage. Discards the rest of oversized lines.
-inline bool read_record(std::istream& in, Counts& counters, Ring& ring, std::optional<std::uint32_t>& previous) {
+inline bool read_record(std::istream& in, Counts& counters, Ring& ring, std::optional<std::uint32_t>& previous,
+                        OverflowPolicy policy = OverflowPolicy::DropNewest) {
     char buffer[64]; std::size_t count=0; bool over=false,seen=false;
     for(char c;in.get(c);) {
         seen=true;
@@ -65,7 +68,13 @@ inline bool read_record(std::istream& in, Counts& counters, Ring& ring, std::opt
         counters.missing+=distance-1;
     }
     previous=item->seq;
-    if(!ring.push(*item)) ++counters.overflow;
+    if(!ring.push(*item)) {
+        ++counters.overflow;
+        if(policy==OverflowPolicy::DropOldest) {
+            ring.pop();
+            ring.push(*item);
+        }
+    }
     return true;
 }
 }

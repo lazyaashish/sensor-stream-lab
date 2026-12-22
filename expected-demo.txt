@@ -1,0 +1,8 @@
+source=built-in synthetic readings
+seq,temp_millic,pm25_ug_m3
+4294967294,21000,12
+4294967295,21500,13
+0,22000,14
+2,23000,16
+4,24000,18
+records=8 malformed=1 stale=1 missing=1 overflow=1 emitted=5

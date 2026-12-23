@@ -20,4 +20,5 @@ grep -q '^records=3 malformed=0 stale=0 missing=0 overflow=1 emitted=2$' "$build
 result=0
 "$build/sensor-stream" 0 2 >/dev/null 2>&1 || result=$?
 test "$result" -eq 2
+python3 test_fault_matrix.py "$build/sensor-stream"
 echo "Parser, ring, sequence and CLI checks passed."

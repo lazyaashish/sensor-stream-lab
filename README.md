@@ -61,3 +61,15 @@ The automated suite compares each policy at capacities 1, 3 and 17 against a
 seeded reference queue over 10,000 synthetic readings per combination. These
 are deterministic ordering/accounting checks, not throughput benchmarks; no
 hardware or real-time behavior is tested.
+
+### End-to-end fault matrix
+
+`sh test.sh` also runs a Python 3 oracle against the compiled command-line
+program. The generator labels 1,002 synthetic input records before encoding
+(the expected results do not depend on the C++ parser). The stream includes
+wraparound, forward gaps, duplicates, backward and half-range sequences,
+invalid fields, NUL bytes, 8 KiB oversized lines, mixed LF/CRLF and a valid
+unterminated final reading. Four capacity/batch combinations per overflow
+policy must match every emitted reading and all six counters, including
+recovery after the final oversized line. This checks 8,016 inspections of a
+fixed fixture, not independent experiments or hardware/serial timing.
